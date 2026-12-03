@@ -7,7 +7,7 @@
 [![Latest release](https://img.shields.io/github/v/release/opennms-forge/opennms-install)](https://github.com/opennms-forge/opennms-install/releases/latest)
 [![License](https://img.shields.io/github/license/opennms-forge/opennms-install)](LICENSE)
 [![OpenNMS Horizon](https://img.shields.io/badge/OpenNMS_Horizon-36.0.6-4c9d45)](https://docs.opennms.com/horizon/36/releasenotes/whatsnew.html)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791)](https://docs.opennms.com/horizon/36/deployment/core/system-requirements.html)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-336791)](https://docs.opennms.com/horizon/36/deployment/core/system-requirements.html)
 
 This script is a convenient bootstrap script to install OpenNMS on Debian or CentOS systems.
 The script executes the steps documented in [Installation and Configuration guide](https://docs.opennms.com/horizon/latest/deployment/core/install.html).
@@ -21,6 +21,11 @@ The certified combo is tested on, each on x86_64 and arm64:
 * CentOS Stream 9/10
 * Rocky Linux 9/10
 * AlmaLinux 9/10
+
+PostgreSQL 19 is newer than the range Horizon documents (14.x to 18.x).
+The installer pins it on purpose so you can test it early.
+Horizon's installer rejects PostgreSQL 19, so the scripts skip its database version check with `install -Q`.
+Report what you find in the [issue tracker](https://github.com/opennms-forge/opennms-install/issues).
 
 The OpenNMS package repositories ship arm64 builds of all native packages (jrrd2, jicmp, jicmp6), so the scripts work unmodified on both architectures; the CI matrix verifies every distro on both.
 
