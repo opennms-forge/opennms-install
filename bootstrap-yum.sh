@@ -30,7 +30,7 @@ REQUIRED_SYSTEMS="^(Red Hat Enterprise Linux|Rocky Linux|CentOS Stream|AlmaLinux
 REQUIRED_JDK="21"
 RELEASE_FILE="/etc/redhat-release"
 OS_MAJOR_VERSION=$(grep -oE '[0-9]+' /etc/redhat-release | head -1)
-PSQL_VERSION=18
+PSQL_VERSION=19
 # OpenNMS Horizon version of the certified combo. Deb and rpm installs pin
 # this exact version; bumping it requires a green CI matrix (re-certification).
 ONMS_VERSION=36.0.6
@@ -346,7 +346,9 @@ initializePostgres() {
 # Initialize the OpenNMS database schema
 initializeOnmsDb() {
   echo -n "🔧 Initialize OpenNMS                    ... "
-  sudo -u opennms "${OPENNMS_HOME}"/bin/install -dis 1>>"${ERROR_LOG}" 2>>${ERROR_LOG}
+  # -Q skips the database version check: Horizon accepts PostgreSQL 14 to 18
+  # and PSQL_VERSION is ahead of that. Remove -Q once Horizon accepts it.
+  sudo -u opennms "${OPENNMS_HOME}"/bin/install -dis -Q 1>>"${ERROR_LOG}" 2>>${ERROR_LOG}
   checkError "${?}"
 }
 

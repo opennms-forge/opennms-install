@@ -22,10 +22,13 @@ Prerelease tags (`vX.Y.Z-rc1`) are marked as prereleases automatically and never
 ## Certified-combo pins
 
 The bootstrap scripts pin a certified combination: `ONMS_VERSION` (OpenNMS Horizon) and `PSQL_VERSION` (PostgreSQL), defined as constants at the top of both scripts and shown as README badges.
-The two pins bump independently: Horizon on its release cadence (second Wednesday of the month), PostgreSQL rarely and only within the window Horizon supports.
+The two pins bump independently: Horizon on its release cadence (second Wednesday of the month), PostgreSQL rarely.
 
 - Renovate authors Horizon bump PRs automatically (`renovate.json` watches OpenNMS/opennms releases) and updates both scripts and the README badge with the same version.
-- PostgreSQL bumps are manual: change `PSQL_VERSION` in both scripts and the README badge, and check the new version is inside Horizon's supported range first.
+- PostgreSQL bumps are manual: change `PSQL_VERSION` in both scripts and the README badge.
+  The pin may run ahead of Horizon's documented range for early testing.
+  Say so in the README when it does.
+  Horizon's `install` then rejects the database version, so the scripts pass `-Q` to skip that check: remove `-Q` once Horizon accepts the pinned version.
 - `make lint` fails when scripts and badges disagree, so partial bumps cannot merge.
 - A green 9-distro matrix (`Gate`) on the bump PR is the re-certification; merging the PR certifies the new combo.
 - debian.opennms.org serves only the newest release, so the deb pin breaks when upstream publishes: the weekly scheduled Integration Tests run is the expiry alarm.

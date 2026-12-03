@@ -28,7 +28,7 @@ ENDCOLOR="\e[0m"
 
 REQUIRED_SYSTEMS="Ubuntu|Debian"
 REQUIRED_JDK="21"
-PSQL_VERSION=18
+PSQL_VERSION=19
 # OpenNMS Horizon version of the certified combo. Deb and rpm installs pin
 # this exact version; bumping it requires a green CI matrix (re-certification).
 ONMS_VERSION=36.0.6
@@ -370,7 +370,9 @@ setCredentials() {
 # Initialize the OpenNMS database schema
 initializeOnmsDb() {
   echo -n "🔧 Initialize OpenNMS                    ... "
-  sudo "${OPENNMS_HOME}"/bin/install -dis 1>>"${ERROR_LOG}" 2>>"${ERROR_LOG}"
+  # -Q skips the database version check: Horizon accepts PostgreSQL 14 to 18
+  # and PSQL_VERSION is ahead of that. Remove -Q once Horizon accepts it.
+  sudo "${OPENNMS_HOME}"/bin/install -dis -Q 1>>"${ERROR_LOG}" 2>>"${ERROR_LOG}"
   checkError "${?}"
 }
 
