@@ -27,13 +27,13 @@ YELLOW="\e[33m"
 ENDCOLOR="\e[0m"
 SUPPORTED_DISTROS="RHEL 9/10, CentOS 9/10, Rocky 9/10, Alma 9/10"
 REQUIRED_SYSTEMS="^(Red Hat Enterprise Linux|Rocky Linux|CentOS Stream|AlmaLinux) release 9([.][0-9]+)?|10([.][0-9]+)? \(.+\)$"
-REQUIRED_JDK="21"
+REQUIRED_JDK="25"
 RELEASE_FILE="/etc/redhat-release"
 OS_MAJOR_VERSION=$(grep -oE '[0-9]+' /etc/redhat-release | head -1)
 PSQL_VERSION=19
 # OpenNMS Horizon version of the certified combo. Deb and rpm installs pin
 # this exact version; bumping it requires a green CI matrix (re-certification).
-ONMS_VERSION=36.0.6
+ONMS_VERSION=37.0.0
 IP_ADDRESS=$(hostname -I | awk '{print $1}') # export the address so it can also be used in the timeout command
 
 # Error codes
@@ -308,7 +308,7 @@ installOnmsApp() {
 }
 
 ####
-# Provide the database connection settings for the stock Horizon 36
+# Provide the database connection settings for the stock Horizon 37
 # opennms-datasources.xml: it resolves credentials from the secure
 # credentials vault first (aliases postgres and postgres-admin) and the
 # database name from the OPENNMS_DBNAME environment variable. The
