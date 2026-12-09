@@ -27,11 +27,11 @@ GREEN="\e[32m"
 ENDCOLOR="\e[0m"
 
 REQUIRED_SYSTEMS="Ubuntu|Debian"
-REQUIRED_JDK="21"
+REQUIRED_JDK="25"
 PSQL_VERSION=19
 # OpenNMS Horizon version of the certified combo. Deb and rpm installs pin
 # this exact version; bumping it requires a green CI matrix (re-certification).
-ONMS_VERSION=36.0.6
+ONMS_VERSION=37.0.0
 IP_ADDRESS=$(hostname -I | awk '{print $1}') # export the address so it can also be used in the timeout command
 
 # Error codes
@@ -335,8 +335,8 @@ installOnmsRepo() {
 # Install the OpenNMS application from Debian repository
 installOnmsApp() {
   echo -n "📦 Install OpenNMS Horizon packages      ... "
-  # --no-install-recommends: opennms recommends openjdk-21, which apt would
-  # install next to the Temurin JDK because temurin-21-jdk does not provide
+  # --no-install-recommends: opennms recommends an OpenJDK package, which apt would
+  # install next to the Temurin JDK because the Temurin package does not provide
   # any name in the recommends list, see issue #48.
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends rrdtool jrrd2 jicmp jicmp6 opennms="${ONMS_VERSION}-*" opennms-webapp-hawtio="${ONMS_VERSION}-*" 2>>"${ERROR_LOG}"
   sudo -u opennms "${OPENNMS_HOME}"/bin/runjava -s 1>>"${ERROR_LOG}" 2>>"${ERROR_LOG}"
@@ -344,7 +344,7 @@ installOnmsApp() {
 }
 
 ####
-# Provide the database connection settings for the stock Horizon 36
+# Provide the database connection settings for the stock Horizon 37
 # opennms-datasources.xml: it resolves credentials from the secure
 # credentials vault first (aliases postgres and postgres-admin) and the
 # database name from the OPENNMS_DBNAME environment variable. The

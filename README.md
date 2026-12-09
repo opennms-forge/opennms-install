@@ -6,8 +6,8 @@
 [![Mirrors](https://github.com/opennms-forge/opennms-install/actions/workflows/mirrors.yml/badge.svg)](https://github.com/opennms-forge/opennms-install/actions/workflows/mirrors.yml)
 [![Latest release](https://img.shields.io/github/v/release/opennms-forge/opennms-install)](https://github.com/opennms-forge/opennms-install/releases/latest)
 [![License](https://img.shields.io/github/license/opennms-forge/opennms-install)](LICENSE)
-[![OpenNMS Horizon](https://img.shields.io/badge/OpenNMS_Horizon-36.0.6-4c9d45)](https://docs.opennms.com/horizon/36/releasenotes/whatsnew.html)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-336791)](https://docs.opennms.com/horizon/36/deployment/core/system-requirements.html)
+[![OpenNMS Horizon](https://img.shields.io/badge/OpenNMS_Horizon-37.0.0-4c9d45)](https://docs.opennms.com/horizon/37/releasenotes/whatsnew.html)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-336791)](https://docs.opennms.com/horizon/37/deployment/core/system-requirements.html)
 
 This script is a convenient bootstrap script to install OpenNMS on Debian or CentOS systems.
 The script executes the steps documented in [Installation and Configuration guide](https://docs.opennms.com/horizon/latest/deployment/core/install.html).
