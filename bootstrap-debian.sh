@@ -29,9 +29,10 @@ ENDCOLOR="\e[0m"
 REQUIRED_SYSTEMS="Ubuntu|Debian"
 REQUIRED_JDK="25"
 PSQL_VERSION=19
-# OpenNMS Horizon version of the certified combo. Deb and rpm installs pin
-# this exact version; bumping it requires a green CI matrix (re-certification).
-ONMS_VERSION=37.0.0
+# OpenNMS Horizon major of the certified combo. Installs take the newest
+# release of this major, because the package repos keep only the newest
+# release. Bumping it requires a green CI matrix (re-certification).
+ONMS_MAJOR=37
 IP_ADDRESS=$(hostname -I | awk '{print $1}') # export the address so it can also be used in the timeout command
 
 # Error codes
@@ -338,7 +339,7 @@ installOnmsApp() {
   # --no-install-recommends: opennms recommends an OpenJDK package, which apt would
   # install next to the Temurin JDK because the Temurin package does not provide
   # any name in the recommends list, see issue #48.
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends rrdtool jrrd2 jicmp jicmp6 opennms="${ONMS_VERSION}-*" opennms-webapp-hawtio="${ONMS_VERSION}-*" 2>>"${ERROR_LOG}"
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends rrdtool jrrd2 jicmp jicmp6 opennms="${ONMS_MAJOR}.*" opennms-webapp-hawtio="${ONMS_MAJOR}.*" 2>>"${ERROR_LOG}"
   sudo -u opennms "${OPENNMS_HOME}"/bin/runjava -s 1>>"${ERROR_LOG}" 2>>"${ERROR_LOG}"
   checkError "${?}"
 }

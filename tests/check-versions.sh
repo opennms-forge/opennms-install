@@ -10,10 +10,10 @@ set -euo pipefail
 
 fail=0
 for script in bootstrap-debian.sh bootstrap-yum.sh; do
-  onms=$(sed -n 's/^ONMS_VERSION=//p' "${script}")
+  onms=$(sed -n 's/^ONMS_MAJOR=//p' "${script}")
   psql=$(sed -n 's/^PSQL_VERSION=//p' "${script}")
   if ! grep -qF "OpenNMS_Horizon-${onms}-" README.md; then
-    echo "README Horizon badge does not show ${onms} (ONMS_VERSION in ${script})" >&2
+    echo "README Horizon badge does not show ${onms} (ONMS_MAJOR in ${script})" >&2
     fail=1
   fi
   if ! grep -qF "PostgreSQL-${psql}-" README.md; then

@@ -21,21 +21,25 @@ Prerelease tags (`vX.Y.Z-rc1`) are marked as prereleases automatically and never
 
 ## Certified-combo pins
 
-The bootstrap scripts pin a certified combination: `ONMS_VERSION` (OpenNMS Horizon) and `PSQL_VERSION` (PostgreSQL), defined as constants at the top of both scripts and shown as README badges.
-The two pins bump independently: Horizon on its release cadence (second Wednesday of the month), PostgreSQL rarely.
+The bootstrap scripts pin a certified combination: `ONMS_MAJOR` (OpenNMS Horizon major) and `PSQL_VERSION` (PostgreSQL), defined as constants at the top of both scripts and shown as README badges.
+debian.opennms.org and yum.opennms.org serve only the newest release, so the scripts install the newest release of the pinned major.
+Patch and minor releases need no bump.
+The two pins bump independently: Horizon when upstream ships a new major, PostgreSQL rarely.
 
-- Renovate authors Horizon bump PRs automatically (`renovate.json` watches OpenNMS/opennms releases) and updates both scripts and the README badge with the same version.
+- Renovate authors Horizon bump PRs automatically (`renovate.json` watches OpenNMS/opennms releases) and updates both scripts, the README badge and the README doc links with the same major.
 - PostgreSQL bumps are manual: change `PSQL_VERSION` in both scripts and the README badge.
   The pin may run ahead of Horizon's documented range for early testing.
   Say so in the README when it does.
   Horizon's `install` then rejects the database version, so the scripts pass `-Q` to skip that check: remove `-Q` once Horizon accepts the pinned version.
 - `make lint` fails when scripts and badges disagree, so partial bumps cannot merge.
 - A green 9-distro matrix (`Gate`) on the bump PR is the re-certification; merging the PR certifies the new combo.
-- debian.opennms.org serves only the newest release, so the deb pin breaks when upstream publishes: the weekly scheduled Integration Tests run is the expiry alarm.
+- When upstream ships a new major, the old major disappears from the package repos and installs break: the weekly scheduled Integration Tests run is the expiry alarm.
   A failed scheduled run on `main` means a bump PR is due.
 - The package servers have a European and a US mirror, and CI runners only reach the US one.
-  The daily `Mirrors` workflow (`make check-mirrors`, README badge) checks that each mirror publishes the pinned version.
-  It is not part of `Gate`: a failure means a mirror lags behind, which needs a fix on the mirror, not in this repo.
+  The daily `Mirrors` workflow (`make check-mirrors`, README badge) checks that both mirrors serve the same newest release and that it is in the pinned major.
+  It is not part of `Gate`.
+  A disagreement means a mirror lags behind, which needs a fix on the mirror, not in this repo.
+  A release outside the pinned major means a bump PR is due.
 
 ## Verifying artifacts
 

@@ -3,20 +3,22 @@
 # Copyright 2026 Ronny Trommer <ronny@no42.org>
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Fail when a regional package mirror does not publish the pinned
-# ONMS_VERSION. CI runners resolve the repo hostnames to the US mirror, so a
-# lagging EU mirror is otherwise invisible. Each request is sent to a given
-# mirror host while keeping the repo hostname for TLS and the vhost.
+# Fail when the regional package mirrors disagree on the newest Horizon
+# release, or when that release is outside the pinned ONMS_MAJOR. The repos
+# keep only the newest release, so a new major means the pin has expired.
+# CI runners resolve the repo hostnames to the US mirror, so a lagging EU
+# mirror is otherwise invisible. Each request is sent to a given mirror host
+# while keeping the repo hostname for TLS and the vhost.
 
 set -euo pipefail
 
 MIRRORS=(europe.mirrors.opennms.org na.mirrors.opennms.org)
 
-# pinned <deb|yum>: ONMS_VERSION from the matching bootstrap script
+# pinned <deb|yum>: ONMS_MAJOR from the matching bootstrap script
 pinned() {
   case "${1}" in
-    deb) sed -n 's/^ONMS_VERSION=//p' bootstrap-debian.sh ;;
-    yum) sed -n 's/^ONMS_VERSION=//p' bootstrap-yum.sh ;;
+    deb) sed -n 's/^ONMS_MAJOR=//p' bootstrap-debian.sh ;;
+    yum) sed -n 's/^ONMS_MAJOR=//p' bootstrap-yum.sh ;;
   esac
 }
 
@@ -53,19 +55,28 @@ yum_versions() {
 }
 
 fail=0
-for mirror in "${MIRRORS[@]}"; do
-  for repo in deb yum; do
-    pin=$(pinned "${repo}")
+for repo in deb yum; do
+  pin=$(pinned "${repo}")
+  served=()
+  for mirror in "${MIRRORS[@]}"; do
     if ! versions=$("${repo}_versions" "${mirror}"); then
       echo "FAIL ${mirror} ${repo}: metadata not reachable" >&2
       fail=1
-    elif grep -qxF "${pin}" <<<"${versions}"; then
-      echo "OK   ${mirror} ${repo}: ${pin}"
+      continue
+    fi
+    latest=$(sort -V <<<"${versions}" | tail -1)
+    served+=("${mirror}=${latest}")
+    if [[ "${latest}" == "${pin}".* ]]; then
+      echo "OK   ${mirror} ${repo}: ${latest}"
     else
-      newest=$(sort -V <<<"${versions}" | tail -1)
-      echo "FAIL ${mirror} ${repo}: newest ${newest:-none}, pinned ${pin}" >&2
+      echo "FAIL ${mirror} ${repo}: newest ${latest:-none}, pinned major ${pin}" >&2
       fail=1
     fi
   done
+  # A lagging mirror serves an older newest release than the others.
+  if [[ $(printf '%s\n' "${served[@]#*=}" | sort -u | wc -l) -gt 1 ]]; then
+    echo "FAIL ${repo}: mirrors disagree on the newest release: ${served[*]}" >&2
+    fail=1
+  fi
 done
 exit "${fail}"

@@ -6,13 +6,14 @@
 [![Mirrors](https://github.com/opennms-forge/opennms-install/actions/workflows/mirrors.yml/badge.svg)](https://github.com/opennms-forge/opennms-install/actions/workflows/mirrors.yml)
 [![Latest release](https://img.shields.io/github/v/release/opennms-forge/opennms-install)](https://github.com/opennms-forge/opennms-install/releases/latest)
 [![License](https://img.shields.io/github/license/opennms-forge/opennms-install)](LICENSE)
-[![OpenNMS Horizon](https://img.shields.io/badge/OpenNMS_Horizon-37.0.0-4c9d45)](https://docs.opennms.com/horizon/37/releasenotes/whatsnew.html)
+[![OpenNMS Horizon](https://img.shields.io/badge/OpenNMS_Horizon-37-4c9d45)](https://docs.opennms.com/horizon/37/releasenotes/whatsnew.html)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-336791)](https://docs.opennms.com/horizon/37/deployment/core/system-requirements.html)
 
 This script is a convenient bootstrap script to install OpenNMS on Debian or CentOS systems.
 The script executes the steps documented in [Installation and Configuration guide](https://docs.opennms.com/horizon/latest/deployment/core/install.html).
 
-The scripts install a certified combination, shown in the badges above: the pinned OpenNMS Horizon and PostgreSQL versions are exactly what the CI matrix validates.
+The scripts install a certified combination, shown in the badges above: the pinned OpenNMS Horizon major and PostgreSQL version are what the CI matrix validates.
+The package repositories keep only the newest Horizon release, so the scripts install the newest release of the pinned major.
 The certified combo is tested on, each on x86_64 and arm64:
 
 * Ubuntu 24.04 (Noble Numbat)
@@ -36,7 +37,7 @@ We have also started to work on Ansible roles for the Ubuntu-based operating sys
 
 ## 🎯 Scope
 
-* Bootstrap a single-node OpenNMS system on RPM or DEB-based systems quickly with the certified stable release shown in the badges.
+* Bootstrap a single-node OpenNMS system on RPM or DEB-based systems quickly with the newest stable release of the certified Horizon major shown in the badges.
 * Installation procedure follows best practices from our official docs.
 * Scripts can't be used to upgrade an existing installations.
 * Scripts don't configure or install Minions, Sentinels, or distributed time series storage like Prometheus, Mimir, Thanos or Cortex.
