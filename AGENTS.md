@@ -30,5 +30,6 @@ CI (`integration-tests.yml`) runs lint plus a 9-distro matrix; branch protection
 - Debian/Ubuntu library images have no systemd; the harness builds a throwaway image layering it in and boots with `--privileged --cgroupns=host`.
 - `dnf config-manager` is missing on some EL10 images (Rocky 10 ships dnf5 without the plugin); the scripts fall back to sed on the repo file.
 - The scripts pin a certified combo (`ONMS_VERSION`, `PSQL_VERSION`, mirrored in the README badges; `make lint` enforces agreement).
-  Deb pins expire when upstream releases because debian.opennms.org serves only the newest version; rpm pins do not (yum.opennms.org keeps history).
-  Renovate bumps the Horizon pin; see RELEASING.md for the procedure.
+  Pins expire when upstream releases because debian.opennms.org and yum.opennms.org serve only the newest version in `stable`.
+  Renovate bumps the Horizon pin; a bump PR passes `Gate` only once both mirrors serve the new release.
+  See RELEASING.md for the procedure.

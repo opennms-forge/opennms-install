@@ -7,6 +7,11 @@
 # ONMS_VERSION. CI runners resolve the repo hostnames to the US mirror, so a
 # lagging EU mirror is otherwise invisible. Each request is sent to a given
 # mirror host while keeping the repo hostname for TLS and the vhost.
+#
+# Usage: check-mirrors.sh [base-ref]
+# With a base ref (a PR's base), the check runs only when ONMS_VERSION differs
+# from the base: a bump PR must wait until both mirrors serve the new release,
+# while other PRs are not blocked by a pending bump.
 
 set -euo pipefail
 
@@ -51,6 +56,11 @@ yum_versions() {
     | grep -A3 '<name>opennms-core</name>' \
     | sed -n 's/.*<version [^>]* ver="\([^"]*\)".*/\1/p'
 }
+
+if [[ -n "${1:-}" ]] && [[ "$(git show "${1}:bootstrap-debian.sh" | sed -n 's/^ONMS_VERSION=//p')" == "$(pinned deb)" ]]; then
+  echo "ONMS_VERSION unchanged since ${1}, mirror check skipped"
+  exit 0
+fi
 
 fail=0
 for mirror in "${MIRRORS[@]}"; do

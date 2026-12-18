@@ -31,11 +31,14 @@ The two pins bump independently: Horizon on its release cadence (second Wednesda
   Horizon's `install` then rejects the database version, so the scripts pass `-Q` to skip that check: remove `-Q` once Horizon accepts the pinned version.
 - `make lint` fails when scripts and badges disagree, so partial bumps cannot merge.
 - A green 9-distro matrix (`Gate`) on the bump PR is the re-certification; merging the PR certifies the new combo.
-- debian.opennms.org serves only the newest release, so the deb pin breaks when upstream publishes: the weekly scheduled Integration Tests run is the expiry alarm.
+- A PR that changes `ONMS_VERSION` also needs both mirrors to serve the new release: the `Mirrors` job in `Gate` (`make check-mirrors BASE=<base sha>`) fails until they do.
+  Re-run the job once the lagging mirror catches up, then merge.
+  Other PRs skip the check, so a pending bump blocks nothing else.
+- debian.opennms.org and yum.opennms.org serve only the newest release in `stable`, so the pin breaks installs on both platforms when upstream publishes: the weekly scheduled Integration Tests run is the expiry alarm.
   A failed scheduled run on `main` means a bump PR is due.
 - The package servers have a European and a US mirror, and CI runners only reach the US one.
-  The daily `Mirrors` workflow (`make check-mirrors`, README badge) checks that each mirror publishes the pinned version.
-  It is not part of `Gate`: a failure means a mirror lags behind, which needs a fix on the mirror, not in this repo.
+  The daily `Mirrors` workflow (`make check-mirrors`, README badge) checks on `main` that each mirror publishes the pinned version.
+  A failure means a mirror lags behind, which needs a fix on the mirror, or upstream released past the pin, which needs a bump PR.
 
 ## Verifying artifacts
 
