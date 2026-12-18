@@ -29,10 +29,12 @@ ENDCOLOR="\e[0m"
 REQUIRED_SYSTEMS="Ubuntu|Debian"
 REQUIRED_JDK="25"
 PSQL_VERSION=19
-# OpenNMS Horizon major of the certified combo. Installs take the newest
-# release of this major, because the package repos keep only the newest
-# release. Bumping it requires a green CI matrix (re-certification).
-ONMS_MAJOR=37
+# OpenNMS Horizon release of the certified combo. Installs take the newest
+# release of its major, because the package repos keep only the newest
+# release and an exact pin would break at every upstream release. Bumping it
+# requires a green CI matrix and both mirrors serving it.
+ONMS_VERSION=37.0.0
+ONMS_MAJOR=${ONMS_VERSION%%.*}
 IP_ADDRESS=$(hostname -I | awk '{print $1}') # export the address so it can also be used in the timeout command
 
 # Error codes

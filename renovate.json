@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Scoped to the certified-combo Horizon major pin only; Dependabot handles github-actions updates. The package repos keep only the newest release, so the scripts pin the major and patch releases need no PR. Schedule: Renovate cron uses AND semantics for day-of-month and day-of-week, so '* * 8-14 * 3' is exactly the second Wednesday of the month, the Horizon release day. If a release slips past the window, trigger a run from the Dependency Dashboard.",
+  "description": "Scoped to the certified-combo Horizon pin only; Dependabot handles github-actions updates. Schedule: Renovate cron uses AND semantics for day-of-month and day-of-week, so '* * 8-14 * 3' is exactly the second Wednesday of the month, the Horizon release day. If a release slips past the window, trigger a run from the Dependency Dashboard.",
   "enabledManagers": ["custom.regex"],
   "dependencyDashboard": true,
   "labels": ["dependencies"],
@@ -8,17 +8,16 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "One depName across both bootstrap scripts and the README badge and doc links so every location receives the identical major.",
+      "description": "One depName across both bootstrap scripts and the README badge so every location receives the identical X.Y.Z value.",
       "managerFilePatterns": ["/^bootstrap-debian\\.sh$/", "/^bootstrap-yum\\.sh$/", "/^README\\.md$/"],
       "matchStrings": [
-        "ONMS_MAJOR=(?<currentValue>\\d+)",
-        "OpenNMS_Horizon-(?<currentValue>\\d+)-",
-        "docs\\.opennms\\.com/horizon/(?<currentValue>\\d+)/"
+        "ONMS_VERSION=(?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "OpenNMS_Horizon-(?<currentValue>\\d+\\.\\d+\\.\\d+)-"
       ],
       "depNameTemplate": "OpenNMS/opennms",
       "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^opennms-(?<version>\\d+)\\.\\d+\\.\\d+-\\d+$",
-      "versioningTemplate": "loose"
+      "extractVersionTemplate": "^opennms-(?<version>\\d+\\.\\d+\\.\\d+)-\\d+$",
+      "versioningTemplate": "semver"
     }
   ]
 }

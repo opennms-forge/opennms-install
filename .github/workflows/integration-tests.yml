@@ -11,9 +11,9 @@ on:
   # Lets the release workflow reuse these quality gates instead of
   # duplicating them.
   workflow_call:
-  # Weekly expiry alarm for the certified-combo pins: debian.opennms.org
-  # serves only the newest release, so the deb pin breaks when upstream
-  # publishes and this run fails until the pin is bumped.
+  # Weekly expiry alarm for the certified-combo pins: the package repos serve
+  # only the newest release, so installs break when upstream publishes a new
+  # major and this run fails until the pin is bumped.
   schedule:
     - cron: "0 6 * * 1"
 
@@ -42,6 +42,23 @@ jobs:
 
       - name: Run linters
         run: make lint
+
+  # A PR that bumps ONMS_VERSION merges only once both regional mirrors serve
+  # the new release; other PRs skip the check inside the script.
+  mirrors:
+    name: "Mirrors"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check a bumped pin on each mirror
+        run: make check-mirrors BASE="${{ github.event.pull_request.base.sha }}"
 
   integration-test:
     name: "${{ matrix.config.distro }}${{ matrix.runner == 'ubuntu-26.04-arm' && ' (ARM64)' || '' }}"
@@ -98,13 +115,16 @@ jobs:
     name: "Gate"
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    needs: [lint, integration-test]
+    needs: [lint, mirrors, integration-test]
     if: always()
     steps:
+      # mirrors runs on pull requests only, so it may be skipped.
       - name: Fail unless all gated jobs succeeded
         run: |
           echo "lint: ${{ needs.lint.result }}"
+          echo "mirrors: ${{ needs.mirrors.result }}"
           echo "integration-test: ${{ needs.integration-test.result }}"
           if [ "${{ needs.lint.result }}" != "success" ] || [ "${{ needs.integration-test.result }}" != "success" ]; then
             exit 1
           fi
+          case "${{ needs.mirrors.result }}" in success|skipped) ;; *) exit 1 ;; esac

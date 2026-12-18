@@ -3,6 +3,8 @@
 
 IMAGE ?= debian:trixie
 SCRIPT ?= bootstrap-debian.sh
+# Base ref for check-mirrors: when set, the check runs only if ONMS_VERSION changed
+BASE ?=
 
 .PHONY: lint
 lint:
@@ -12,7 +14,7 @@ lint:
 
 .PHONY: check-mirrors
 check-mirrors:
-	tests/check-mirrors.sh
+	tests/check-mirrors.sh $(BASE)
 
 .PHONY: integration-test
 integration-test:

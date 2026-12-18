@@ -3,14 +3,13 @@
 
 # Runners resolve the repo hostnames to the US mirror, so this checks each
 # regional mirror directly for the pinned version. A separate workflow so the
-# README can show its own badge, and outside the Gate: mirror lag is not
-# something a PR can fix.
+# README can show its own badge. On main it fails when a mirror lags or when
+# upstream released past the pin (a bump is due). Pull requests are gated by
+# the Mirrors job in Integration Tests instead, which only checks bump PRs.
 name: Mirrors
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
     branches: [ "main" ]
   # Daily, so the badge reflects the current mirror state between pushes.
   schedule:
