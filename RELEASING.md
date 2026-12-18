@@ -22,8 +22,6 @@ Prerelease tags (`vX.Y.Z-rc1`) are marked as prereleases automatically and never
 ## Certified-combo pins
 
 The bootstrap scripts pin a certified combination: `ONMS_VERSION` (OpenNMS Horizon) and `PSQL_VERSION` (PostgreSQL), defined as constants at the top of both scripts and shown as README badges.
-debian.opennms.org and yum.opennms.org serve only the newest release, so the scripts install the newest release of the pinned Horizon major, not the exact pin.
-Installs keep working while a bump PR waits.
 The two pins bump independently: Horizon on its release cadence (second Wednesday of the month), PostgreSQL rarely.
 
 - Renovate authors Horizon bump PRs automatically (`renovate.json` watches OpenNMS/opennms releases) and updates both scripts and the README badge with the same version.
@@ -36,7 +34,7 @@ The two pins bump independently: Horizon on its release cadence (second Wednesda
 - A PR that changes `ONMS_VERSION` also needs both mirrors to serve the new release: the `Mirrors` job in `Gate` (`make check-mirrors BASE=<base sha>`) fails until they do.
   Re-run the job once the lagging mirror catches up, then merge.
   Other PRs skip the check, so a pending bump blocks nothing else.
-- When upstream ships a new major, the old major disappears from the package repos and installs break: the weekly scheduled Integration Tests run is the expiry alarm.
+- debian.opennms.org and yum.opennms.org serve only the newest release in `stable`, so the pin breaks installs on both platforms when upstream publishes: the weekly scheduled Integration Tests run is the expiry alarm.
   A failed scheduled run on `main` means a bump PR is due.
 - The package servers have a European and a US mirror, and CI runners only reach the US one.
   The daily `Mirrors` workflow (`make check-mirrors`, README badge) checks on `main` that each mirror publishes the pinned version.

@@ -12,8 +12,8 @@ on:
   # duplicating them.
   workflow_call:
   # Weekly expiry alarm for the certified-combo pins: the package repos serve
-  # only the newest release, so installs break when upstream publishes a new
-  # major and this run fails until the pin is bumped.
+  # only the newest release, so the pin breaks when upstream publishes and
+  # this run fails until the pin is bumped.
   schedule:
     - cron: "0 6 * * 1"
 

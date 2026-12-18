@@ -12,8 +12,7 @@
 This script is a convenient bootstrap script to install OpenNMS on Debian or CentOS systems.
 The script executes the steps documented in [Installation and Configuration guide](https://docs.opennms.com/horizon/latest/deployment/core/install.html).
 
-The scripts install a certified combination, shown in the badges above: the pinned OpenNMS Horizon and PostgreSQL versions are what the CI matrix validates.
-The package repositories keep only the newest Horizon release, so the scripts install the newest release of the pinned Horizon major.
+The scripts install a certified combination, shown in the badges above: the pinned OpenNMS Horizon and PostgreSQL versions are exactly what the CI matrix validates.
 The certified combo is tested on, each on x86_64 and arm64:
 
 * Ubuntu 24.04 (Noble Numbat)

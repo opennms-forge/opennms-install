@@ -31,12 +31,9 @@ REQUIRED_JDK="25"
 RELEASE_FILE="/etc/redhat-release"
 OS_MAJOR_VERSION=$(grep -oE '[0-9]+' /etc/redhat-release | head -1)
 PSQL_VERSION=19
-# OpenNMS Horizon release of the certified combo. Installs take the newest
-# release of its major, because the package repos keep only the newest
-# release and an exact pin would break at every upstream release. Bumping it
-# requires a green CI matrix and both mirrors serving it.
+# OpenNMS Horizon version of the certified combo. Deb and rpm installs pin
+# this exact version; bumping it requires a green CI matrix (re-certification).
 ONMS_VERSION=37.0.0
-ONMS_MAJOR=${ONMS_VERSION%%.*}
 IP_ADDRESS=$(hostname -I | awk '{print $1}') # export the address so it can also be used in the timeout command
 
 # Error codes
@@ -305,7 +302,7 @@ installOnmsRepo() {
 # Install the OpenNMS application from rpm repository
 installOnmsApp() {
   echo -n "📦 Install OpenNMS Horizon packages      ... "
-  sudo dnf -y install rrdtool jrrd2 jicmp jicmp6 opennms-core-"${ONMS_MAJOR}.*" opennms-webapp-jetty-"${ONMS_MAJOR}.*" opennms-webapp-hawtio-"${ONMS_MAJOR}.*" 1>>"${ERROR_LOG}" 2>>${ERROR_LOG}
+  sudo dnf -y install rrdtool jrrd2 jicmp jicmp6 opennms-core-"${ONMS_VERSION}" opennms-webapp-jetty-"${ONMS_VERSION}" opennms-webapp-hawtio-"${ONMS_VERSION}" 1>>"${ERROR_LOG}" 2>>${ERROR_LOG}
   sudo -u opennms "${OPENNMS_HOME}"/bin/runjava -s 1>>"${ERROR_LOG}" 2>>${ERROR_LOG}
   checkError "${?}"
 }
